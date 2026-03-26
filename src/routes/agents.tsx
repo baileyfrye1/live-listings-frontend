@@ -26,7 +26,7 @@ function RouteComponent() {
           type="button"
           className="rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-700"
         >
-          Find my agent
+          {agents.length} agent{agents.length > 1 && "s"}
         </button>
       </div>
 
@@ -51,7 +51,7 @@ function RouteComponent() {
               type="button"
               className="mt-4 w-full rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-500/30"
             >
-              Message agent
+              View Listings
             </button>
           </div>
         ))}

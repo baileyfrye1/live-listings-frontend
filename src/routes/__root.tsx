@@ -9,12 +9,14 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import AuthContext from "@/contexts/AuthContext";
+import { currentUserQueryOptions } from "@/fn/users";
+import type { UserType } from "@/schemas/userSchemas";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
-import { currentUserQueryOptions } from "@/fn/users";
 
 interface MyRouterContext {
   queryClient: QueryClient;
+  currentUser: UserType | null;
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
@@ -43,19 +45,19 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     ],
   }),
 
-  loader: async ({ context }) => {
-    let user = null;
+  beforeLoad: async ({ context }) => {
+    let currentUser = null;
     try {
-      user = await context.queryClient.ensureQueryData(
+      currentUser = await context.queryClient.ensureQueryData(
         currentUserQueryOptions(),
       );
     } catch {
-      user = null;
+      currentUser = null;
     }
 
-    context.queryClient.setQueryData(["currentUser"], user);
+    context.queryClient.setQueryData(["currentUser"], currentUser);
 
-    return user;
+    return { currentUser };
   },
 
   shellComponent: RootDocument,
@@ -64,10 +66,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const user = Route.useLoaderData();
+  const { currentUser } = Route.useRouteContext();
 
   return (
-    <AuthContext initialUser={user}>
+    <AuthContext initialUser={currentUser}>
       <html lang="en">
         <head>
           <HeadContent />

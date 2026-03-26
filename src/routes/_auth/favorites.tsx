@@ -12,11 +12,11 @@ import {
   favoriteListingsQueryOptions,
 } from "@/fn/listings";
 
-export const Route = createFileRoute("/favorites")({
-  component: RouteComponent,
+export const Route = createFileRoute("/_auth/favorites")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(favoriteListingsQueryOptions());
   },
+  component: RouteComponent,
 });
 
 function RouteComponent() {
