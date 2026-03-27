@@ -2,41 +2,41 @@ import { z } from "zod";
 import { AgentSchema } from "./userSchemas";
 
 const ListingImage = z.object({
-	id: z.number(),
-	public_id: z.string(),
-	listing_id: z.number(),
-	url: z.string(),
-	sort_order: z.number(),
-	is_primary: z.boolean(),
-	created_at: z.iso.datetime({ offset: true }),
-	updated_at: z.iso.datetime({ offset: true }),
+  id: z.number(),
+  public_id: z.string(),
+  listing_id: z.number(),
+  url: z.string(),
+  sort_order: z.number(),
+  is_primary: z.boolean(),
+  created_at: z.iso.datetime({ offset: true }),
+  updated_at: z.iso.datetime({ offset: true }),
 });
 
 export const SingleListingSchema = z.object({
-	id: z.number(),
-	address: z.string(),
-	price: z.number(),
-	beds: z.number(),
-	baths: z.number(),
-	sq_ft: z.number(),
-	description: z.string().nullable(),
-	agent_id: z.number(),
-	created_at: z.iso.datetime({ offset: true }),
-	updated_at: z.iso.datetime({ offset: true }),
-	get agent() {
-		return AgentSchema;
-	},
-	views: z.number(),
-	images: z.array(ListingImage).nullable(),
+  id: z.number(),
+  address: z.string(),
+  price: z.number(),
+  beds: z.number(),
+  baths: z.number(),
+  sq_ft: z.number(),
+  description: z.string().nullable(),
+  agent_id: z.number(),
+  created_at: z.iso.datetime({ offset: true }),
+  updated_at: z.iso.datetime({ offset: true }),
+  get agent() {
+    return AgentSchema;
+  },
+  views: z.number(),
+  images: z.array(ListingImage).nullable(),
 });
 
 export const FavoriteListingSchema = z.object({
-	id: z.number(),
-	user_id: z.number(),
-	listing_id: z.number(),
-	listing: SingleListingSchema,
-	created_at: z.iso.datetime({ offset: true }),
-	updated_at: z.iso.datetime({ offset: true }),
+  id: z.number(),
+  user_id: z.number(),
+  listing_id: z.number(),
+  listing: SingleListingSchema.nullable(),
+  created_at: z.iso.datetime({ offset: true }),
+  updated_at: z.iso.datetime({ offset: true }),
 });
 
 export const AllListingsSchema = z.array(SingleListingSchema);

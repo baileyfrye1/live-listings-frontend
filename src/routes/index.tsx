@@ -1,12 +1,19 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import FavoriteButton from "@/components/FavoriteButton";
-import { allListingsQueryOptions } from "@/fn/listings";
+import {
+  allListingsQueryOptions,
+  favoriteListingsQueryOptions,
+} from "@/fn/listings";
 
 export const Route = createFileRoute("/")({
   component: App,
-  loader: async ({ context }) =>
-    await context.queryClient.ensureQueryData(allListingsQueryOptions()),
+  loader: async ({ context }) => {
+    return await Promise.all([
+      context.queryClient.ensureQueryData(allListingsQueryOptions()),
+      context.queryClient.ensureQueryData(favoriteListingsQueryOptions()),
+    ]);
+  },
 });
 
 function App() {

@@ -4,6 +4,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import {
   AllFavoritesSchema,
   AllListingsSchema,
+  FavoriteListingSchema,
   SingleListingSchema,
 } from "@/schemas/listingSchemas";
 
@@ -122,7 +123,58 @@ export const createFavorite = createServerFn({ method: "POST" })
 
     const json = await res.json();
 
-    return SingleListingSchema.parse(json);
+    return FavoriteListingSchema.parse(json);
+  });
+
+export const toggleFavorite = createServerFn({ method: "POST" })
+  .inputValidator((d: { listingId: number; isFavorited: boolean }) => d)
+  .handler(async ({ data }) => {
+    const headers = getRequestHeaders();
+    const cookie = headers.get("cookie");
+
+    const sessionMatch = cookie?.match(/session=([^;]+)/);
+    const sessionId = sessionMatch?.[1];
+
+    if (!sessionId) {
+      throw new Error("No session cookie");
+    }
+
+    if (data.isFavorited) {
+      const res = await fetch(
+        `${process.env.SERVER_URL}/favorites/${data.listingId}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            "X-Session-Token": sessionId,
+          },
+        },
+      );
+
+      if (!res.ok) {
+        throw new Error(`Error deleting favorite: ${res.status}`);
+      }
+
+      return { listingId: data.listingId, isFavorited: false };
+    }
+
+    const res = await fetch(`${process.env.SERVER_URL}/favorites`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "X-Session-Token": sessionId,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        listing_id: data.listingId,
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Error creating favorite: ${res.status}`);
+    }
+
+    return { listingId: data.listingId, isFavorited: true };
   });
 
 export const deleteFavorite = createServerFn({ method: "POST" })

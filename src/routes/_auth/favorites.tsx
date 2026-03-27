@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   createFavorite,
@@ -23,7 +24,7 @@ function RouteComponent() {
   const queryClient = useQueryClient();
   const [undoToast, setUndoToast] = useState<{
     listingId: number;
-    address: string;
+    address: string | undefined;
   } | null>(null);
   const { data: favorites } = useSuspenseQuery(favoriteListingsQueryOptions());
   const { mutate: deleteMutation, status: deleteStatus } = useMutation({
@@ -88,24 +89,24 @@ function RouteComponent() {
               <div className="overflow-hidden">
                 <img
                   src={
-                    favorite.listing.images?.[0]?.url ||
+                    favorite.listing?.images?.[0]?.url ||
                     "https://picsum.photos/800/600"
                   }
                   className="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-105"
-                  alt={favorite.listing.address}
+                  alt={favorite.listing?.address}
                 />
               </div>
               <div className="p-4">
                 <p className="text-xl font-semibold">
-                  ${favorite.listing.price.toLocaleString()}
+                  ${favorite.listing?.price.toLocaleString()}
                 </p>
                 <p className="mt-1 text-sm text-neutral-600">
-                  {favorite.listing.address}
+                  {favorite.listing?.address}
                 </p>
                 <div className="mt-3 flex items-center gap-3 text-xs text-neutral-500">
-                  <span>{favorite.listing.beds} bd</span>
-                  <span>{favorite.listing.baths} ba</span>
-                  <span>{favorite.listing.sq_ft} sqft</span>
+                  <span>{favorite.listing?.beds} bd</span>
+                  <span>{favorite.listing?.baths} ba</span>
+                  <span>{favorite.listing?.sq_ft} sqft</span>
                 </div>
               </div>
             </Link>
@@ -118,16 +119,17 @@ function RouteComponent() {
                     onSuccess: () => {
                       setUndoToast({
                         listingId: favorite.listing_id,
-                        address: favorite.listing.address,
+                        address: favorite.listing?.address,
                       });
                     },
                   },
                 )
               }
-              className="absolute top-3 right-3 rounded-full border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700 cursor-pointer hover:opacity-90 transition-opacity"
+              className="absolute top-3 right-3 rounded-full border border-red-300 bg-red-50 p-2 text-red-700 shadow-sm cursor-pointer hover:bg-red-100 transition-colors"
               disabled={deleteStatus === "pending"}
+              aria-label="Remove favorite"
             >
-              Remove
+              <Trash2 className="h-4 w-4" />
             </button>
           </div>
         ))}

@@ -1,9 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Star } from "lucide-react";
-import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { createFavorite } from "@/fn/listings";
+import { favoriteListingsQueryOptions, toggleFavorite } from "@/fn/listings";
 import { cn } from "@/lib/utils";
 
 type FavoriteButtonProps = {
@@ -11,12 +14,21 @@ type FavoriteButtonProps = {
   className?: string;
 };
 
+// TODO: Implement toggle favorite status mutation endpoint instead of just create favorite
+
 const FavoriteButton = ({ listingId, className }: FavoriteButtonProps) => {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const queryClient = useQueryClient();
   const { isLoggedIn } = useAuth();
-  const { mutate: favoriteMutation, status } = useMutation({
-    mutationFn: useServerFn(createFavorite),
-    onSuccess: () => setIsFavorite(true),
+  const { data: favorites } = useSuspenseQuery(favoriteListingsQueryOptions());
+  const isFavorited = favorites
+    .map((favorite) => favorite.listing_id)
+    .includes(listingId);
+
+  const { mutate: toggleFavoriteMutation } = useMutation({
+    mutationFn: useServerFn(toggleFavorite),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["favorites"] });
+    },
   });
 
   return (
@@ -28,16 +40,13 @@ const FavoriteButton = ({ listingId, className }: FavoriteButtonProps) => {
       )}
       onClick={(e) => {
         e.preventDefault();
-        if (!isLoggedIn || status === "pending" || isFavorite) {
-          return;
-        }
-        favoriteMutation({ data: { listingId } });
+        toggleFavoriteMutation({ data: { listingId, isFavorited } });
       }}
-      aria-pressed={isFavorite}
+      aria-pressed={isFavorited}
       aria-label="Favorite listing"
       disabled={!isLoggedIn}
     >
-      <Star className={isFavorite ? "fill-amber-400 text-amber-500" : ""} />
+      <Star fill={isFavorited ? "oklch(0.371 0 0)" : "none"} />
     </button>
   );
 };
