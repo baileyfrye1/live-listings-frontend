@@ -5,7 +5,7 @@ import Notifications from "./Notifications";
 import ProfileDropdown from "./ProfileDropdown";
 
 const Navbar = () => {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, user } = useAuth();
 
   return (
     <nav className="sticky top-0 z-20 border-b border-neutral-200/70 bg-white/70 backdrop-blur-xl">
@@ -16,7 +16,11 @@ const Navbar = () => {
           </Link>
           <div className="hidden items-center gap-4 text-xs uppercase tracking-[0.2em] text-neutral-500 md:flex">
             {links
-              .filter((link) => !link.requiresAuth || isLoggedIn)
+              .filter(
+                (link) =>
+                  (!link.requiresAuth || isLoggedIn) &&
+                  (!link.roles || link.roles?.includes(user?.role ?? "user")),
+              )
               .map((link) => (
                 <Link
                   key={link.href}

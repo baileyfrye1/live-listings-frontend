@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { allAgentsQueryOptions } from "@/fn/users";
 
-export const Route = createFileRoute("/agents")({
+export const Route = createFileRoute("/agents/")({
   component: RouteComponent,
   loader: async ({ context }) =>
     await context.queryClient.ensureQueryData(allAgentsQueryOptions()),
@@ -47,12 +47,13 @@ function RouteComponent() {
             <div className="mt-4 rounded-2xl border border-neutral-100 bg-neutral-50 px-3 py-2 text-xs text-neutral-500">
               {agent.listings ? agent.listings.length : 0} active listings
             </div>
-            <button
-              type="button"
-              className="mt-4 w-full rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-500/30"
+            <Link
+              to="/agents/$agentId/listings"
+              params={{ agentId: agent.id.toString() }}
+              className="block text-center mt-4 w-full rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-blue-500/30"
             >
               View Listings
-            </button>
+            </Link>
           </div>
         ))}
       </div>

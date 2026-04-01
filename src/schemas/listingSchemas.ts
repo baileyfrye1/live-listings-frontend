@@ -24,7 +24,7 @@ export const SingleListingSchema = z.object({
   created_at: z.iso.datetime({ offset: true }),
   updated_at: z.iso.datetime({ offset: true }),
   get agent() {
-    return AgentSchema;
+    return z.nullable(AgentSchema);
   },
   views: z.number(),
   images: z.array(ListingImage).nullable(),

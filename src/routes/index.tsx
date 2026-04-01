@@ -5,14 +5,24 @@ import {
   allListingsQueryOptions,
   favoriteListingsQueryOptions,
 } from "@/fn/listings";
+import type {
+  AllFavoritesType,
+  AllListingsType,
+} from "@/schemas/listingSchemas";
 
 export const Route = createFileRoute("/")({
   component: App,
   loader: async ({ context }) => {
-    return await Promise.all([
+    const queries: Promise<AllListingsType | AllFavoritesType>[] = [
       context.queryClient.ensureQueryData(allListingsQueryOptions()),
-      context.queryClient.ensureQueryData(favoriteListingsQueryOptions()),
-    ]);
+    ];
+
+    if (context.currentUser) {
+      queries.push(
+        context.queryClient.ensureQueryData(favoriteListingsQueryOptions()),
+      );
+    }
+    return await Promise.all(queries);
   },
 });
 
@@ -26,9 +36,7 @@ function App() {
           <p className="text-xs uppercase tracking-[0.3em] text-neutral-500">
             Live Listings
           </p>
-          <h2 className="text-4xl font-serif tracking-tight">
-            Hey Bailey, discover homes
-          </h2>
+          <h1 className="text-4xl font-serif tracking-tight">Discover homes</h1>
         </div>
         <div className="flex items-center gap-3 text-sm text-neutral-500">
           <span>{listings.length} homes</span>

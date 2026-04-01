@@ -17,8 +17,15 @@ export const allListingsQueryOptions = () => {
 
 export const listingByIdQueryOptions = (listingId: number) => {
   return queryOptions({
-    queryKey: ["listing", listingId],
+    queryKey: ["listings", listingId],
     queryFn: () => getListingById({ data: { listingId } }),
+  });
+};
+
+export const listingsByAgentIdQueryOptions = (agentId: number) => {
+  return queryOptions({
+    queryKey: ["listings", "agent", agentId],
+    queryFn: () => getListingsByAgentId({ data: { agentId } }),
   });
 };
 
@@ -57,6 +64,26 @@ const getListingById = createServerFn({ method: "GET" })
     return SingleListingSchema.parse(json);
   });
 
+const getListingsByAgentId = createServerFn({ method: "GET" })
+  .inputValidator((d: { agentId: number }) => d)
+  .handler(async ({ data }) => {
+    const res = await fetch(
+      `${process.env.SERVER_URL}/agents/${data.agentId}/listings`,
+      {
+        method: "GET",
+        credentials: "include",
+      },
+    );
+
+    if (!res.ok) {
+      throw new Error(`Error fetching agent listings: ${res.status}`);
+    }
+
+    const json = await res.json();
+
+    return AllListingsSchema.parse(json);
+  });
+
 export const favoriteListingsQueryOptions = () => {
   return queryOptions({
     queryKey: ["favorites"],
@@ -72,7 +99,7 @@ const getUserFavorites = createServerFn({ method: "GET" }).handler(async () => {
   const sessionId = sessionMatch?.[1];
 
   if (!sessionId) {
-    throw new Error("No session cookie");
+    return [];
   }
 
   const res = await fetch(`${process.env.SERVER_URL}/favorites`, {

@@ -10,22 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgentsIndexRouteImport } from './routes/agents/index'
 import { Route as ListingsListingIdRouteImport } from './routes/listings/$listingId'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthFavoritesRouteImport } from './routes/_auth/favorites'
+import { Route as AgentsAgentIdListingsRouteImport } from './routes/agents/$agentId/listings'
+import { Route as AuthAgentsListingsManagementRouteImport } from './routes/_auth/agents/listings-management'
 
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AgentsRoute = AgentsRouteImport.update({
-  id: '/agents',
-  path: '/agents',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -35,6 +32,11 @@ const AuthRoute = AuthRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentsIndexRoute = AgentsIndexRouteImport.update({
+  id: '/agents/',
+  path: '/agents/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListingsListingIdRoute = ListingsListingIdRouteImport.update({
@@ -57,75 +59,99 @@ const AuthFavoritesRoute = AuthFavoritesRouteImport.update({
   path: '/favorites',
   getParentRoute: () => AuthRoute,
 } as any)
+const AgentsAgentIdListingsRoute = AgentsAgentIdListingsRouteImport.update({
+  id: '/agents/$agentId/listings',
+  path: '/agents/$agentId/listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthAgentsListingsManagementRoute =
+  AuthAgentsListingsManagementRouteImport.update({
+    id: '/agents/listings-management',
+    path: '/agents/listings-management',
+    getParentRoute: () => AuthRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/agents': typeof AgentsRoute
   '/profile': typeof ProfileRoute
   '/favorites': typeof AuthFavoritesRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
+  '/agents': typeof AgentsIndexRoute
+  '/agents/listings-management': typeof AuthAgentsListingsManagementRoute
+  '/agents/$agentId/listings': typeof AgentsAgentIdListingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/agents': typeof AgentsRoute
   '/profile': typeof ProfileRoute
   '/favorites': typeof AuthFavoritesRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
+  '/agents': typeof AgentsIndexRoute
+  '/agents/listings-management': typeof AuthAgentsListingsManagementRoute
+  '/agents/$agentId/listings': typeof AgentsAgentIdListingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
-  '/agents': typeof AgentsRoute
   '/profile': typeof ProfileRoute
   '/_auth/favorites': typeof AuthFavoritesRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
+  '/agents/': typeof AgentsIndexRoute
+  '/_auth/agents/listings-management': typeof AuthAgentsListingsManagementRoute
+  '/agents/$agentId/listings': typeof AgentsAgentIdListingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/agents'
     | '/profile'
     | '/favorites'
     | '/auth/login'
     | '/auth/register'
     | '/listings/$listingId'
+    | '/agents'
+    | '/agents/listings-management'
+    | '/agents/$agentId/listings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/agents'
     | '/profile'
     | '/favorites'
     | '/auth/login'
     | '/auth/register'
     | '/listings/$listingId'
+    | '/agents'
+    | '/agents/listings-management'
+    | '/agents/$agentId/listings'
   id:
     | '__root__'
     | '/'
     | '/_auth'
-    | '/agents'
     | '/profile'
     | '/_auth/favorites'
     | '/auth/login'
     | '/auth/register'
     | '/listings/$listingId'
+    | '/agents/'
+    | '/_auth/agents/listings-management'
+    | '/agents/$agentId/listings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRouteWithChildren
-  AgentsRoute: typeof AgentsRoute
   ProfileRoute: typeof ProfileRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
   ListingsListingIdRoute: typeof ListingsListingIdRoute
+  AgentsIndexRoute: typeof AgentsIndexRoute
+  AgentsAgentIdListingsRoute: typeof AgentsAgentIdListingsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -135,13 +161,6 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/agents': {
-      id: '/agents'
-      path: '/agents'
-      fullPath: '/agents'
-      preLoaderRoute: typeof AgentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth': {
@@ -156,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agents/': {
+      id: '/agents/'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AgentsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/listings/$listingId': {
@@ -186,15 +212,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthFavoritesRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/agents/$agentId/listings': {
+      id: '/agents/$agentId/listings'
+      path: '/agents/$agentId/listings'
+      fullPath: '/agents/$agentId/listings'
+      preLoaderRoute: typeof AgentsAgentIdListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/agents/listings-management': {
+      id: '/_auth/agents/listings-management'
+      path: '/agents/listings-management'
+      fullPath: '/agents/listings-management'
+      preLoaderRoute: typeof AuthAgentsListingsManagementRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
 interface AuthRouteChildren {
   AuthFavoritesRoute: typeof AuthFavoritesRoute
+  AuthAgentsListingsManagementRoute: typeof AuthAgentsListingsManagementRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthFavoritesRoute: AuthFavoritesRoute,
+  AuthAgentsListingsManagementRoute: AuthAgentsListingsManagementRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
@@ -202,11 +244,12 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRouteWithChildren,
-  AgentsRoute: AgentsRoute,
   ProfileRoute: ProfileRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
   ListingsListingIdRoute: ListingsListingIdRoute,
+  AgentsIndexRoute: AgentsIndexRoute,
+  AgentsAgentIdListingsRoute: AgentsAgentIdListingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
