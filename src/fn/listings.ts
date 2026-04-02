@@ -84,6 +84,42 @@ const getListingsByAgentId = createServerFn({ method: "GET" })
     return AllListingsSchema.parse(json);
   });
 
+  export const updateListing = createServerFn({method: "POST"})
+  .inputValidator((d: { listingId: number; price: number; beds: number; baths: number; description: string }) => d)
+  .handler(async ({data}) => {
+		const headers = getRequestHeaders();
+		const cookie = headers.get("cookie");
+
+		const sessionMatch = cookie?.match(/session=([^;]+)/);
+		const sessionId = sessionMatch?.[1];
+
+		if (!sessionId) {
+			throw new Error("No session cookie");
+		}
+
+    const res = await fetch(`${process.env.SERVER_URL}/listings/${data.listingId}`, {
+        method: "PATCH",
+        credentials: "include",
+				headers: {
+					"X-Session-Token": sessionId,
+				},
+        body: JSON.stringify({
+          price: data.price,
+          beds: data.beds,
+          baths: data.baths,
+          description: data.description,
+        })
+      })
+
+      if (!res.ok) {
+        throw new Error(`Error updating listing: ${res.status}`);
+      } 
+
+      const json = await res.json();
+
+      return SingleListingSchema.parse(json);
+  })
+
 export const favoriteListingsQueryOptions = () => {
   return queryOptions({
     queryKey: ["favorites"],

@@ -14,8 +14,6 @@ type FavoriteButtonProps = {
   className?: string;
 };
 
-// TODO: Implement toggle favorite status mutation endpoint instead of just create favorite
-
 const FavoriteButton = ({ listingId, className }: FavoriteButtonProps) => {
   const queryClient = useQueryClient();
   const { isLoggedIn } = useAuth();

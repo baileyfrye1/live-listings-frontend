@@ -14,7 +14,6 @@ function RouteComponent() {
   const { user } = useAuth();
   const { mutate: profileMutation, status: mutationStatus } = useMutation({
     mutationFn: handleUpdateProfile,
-    onSuccess: () => {},
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
