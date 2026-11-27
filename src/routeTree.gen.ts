@@ -19,6 +19,8 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthFavoritesRouteImport } from './routes/_auth/favorites'
 import { Route as AgentsAgentIdListingsRouteImport } from './routes/agents/$agentId/listings'
 import { Route as AuthAgentsListingsManagementRouteImport } from './routes/_auth/agents/listings-management'
+import { Route as AuthAgentsListingsManagementCreateRouteImport } from './routes/_auth/agents/listings-management/create'
+import { Route as AuthAgentsListingsManagementListingIdEditRouteImport } from './routes/_auth/agents/listings-management/$listingId/edit'
 
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
@@ -70,6 +72,18 @@ const AuthAgentsListingsManagementRoute =
     path: '/agents/listings-management',
     getParentRoute: () => AuthRoute,
   } as any)
+const AuthAgentsListingsManagementCreateRoute =
+  AuthAgentsListingsManagementCreateRouteImport.update({
+    id: '/create',
+    path: '/create',
+    getParentRoute: () => AuthAgentsListingsManagementRoute,
+  } as any)
+const AuthAgentsListingsManagementListingIdEditRoute =
+  AuthAgentsListingsManagementListingIdEditRouteImport.update({
+    id: '/$listingId/edit',
+    path: '/$listingId/edit',
+    getParentRoute: () => AuthAgentsListingsManagementRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -79,8 +93,10 @@ export interface FileRoutesByFullPath {
   '/auth/register': typeof AuthRegisterRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/agents': typeof AgentsIndexRoute
-  '/agents/listings-management': typeof AuthAgentsListingsManagementRoute
+  '/agents/listings-management': typeof AuthAgentsListingsManagementRouteWithChildren
   '/agents/$agentId/listings': typeof AgentsAgentIdListingsRoute
+  '/agents/listings-management/create': typeof AuthAgentsListingsManagementCreateRoute
+  '/agents/listings-management/$listingId/edit': typeof AuthAgentsListingsManagementListingIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -90,8 +106,10 @@ export interface FileRoutesByTo {
   '/auth/register': typeof AuthRegisterRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/agents': typeof AgentsIndexRoute
-  '/agents/listings-management': typeof AuthAgentsListingsManagementRoute
+  '/agents/listings-management': typeof AuthAgentsListingsManagementRouteWithChildren
   '/agents/$agentId/listings': typeof AgentsAgentIdListingsRoute
+  '/agents/listings-management/create': typeof AuthAgentsListingsManagementCreateRoute
+  '/agents/listings-management/$listingId/edit': typeof AuthAgentsListingsManagementListingIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -103,8 +121,10 @@ export interface FileRoutesById {
   '/auth/register': typeof AuthRegisterRoute
   '/listings/$listingId': typeof ListingsListingIdRoute
   '/agents/': typeof AgentsIndexRoute
-  '/_auth/agents/listings-management': typeof AuthAgentsListingsManagementRoute
+  '/_auth/agents/listings-management': typeof AuthAgentsListingsManagementRouteWithChildren
   '/agents/$agentId/listings': typeof AgentsAgentIdListingsRoute
+  '/_auth/agents/listings-management/create': typeof AuthAgentsListingsManagementCreateRoute
+  '/_auth/agents/listings-management/$listingId/edit': typeof AuthAgentsListingsManagementListingIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -118,6 +138,8 @@ export interface FileRouteTypes {
     | '/agents'
     | '/agents/listings-management'
     | '/agents/$agentId/listings'
+    | '/agents/listings-management/create'
+    | '/agents/listings-management/$listingId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -129,6 +151,8 @@ export interface FileRouteTypes {
     | '/agents'
     | '/agents/listings-management'
     | '/agents/$agentId/listings'
+    | '/agents/listings-management/create'
+    | '/agents/listings-management/$listingId/edit'
   id:
     | '__root__'
     | '/'
@@ -141,6 +165,8 @@ export interface FileRouteTypes {
     | '/agents/'
     | '/_auth/agents/listings-management'
     | '/agents/$agentId/listings'
+    | '/_auth/agents/listings-management/create'
+    | '/_auth/agents/listings-management/$listingId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -226,17 +252,50 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAgentsListingsManagementRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/agents/listings-management/create': {
+      id: '/_auth/agents/listings-management/create'
+      path: '/create'
+      fullPath: '/agents/listings-management/create'
+      preLoaderRoute: typeof AuthAgentsListingsManagementCreateRouteImport
+      parentRoute: typeof AuthAgentsListingsManagementRoute
+    }
+    '/_auth/agents/listings-management/$listingId/edit': {
+      id: '/_auth/agents/listings-management/$listingId/edit'
+      path: '/$listingId/edit'
+      fullPath: '/agents/listings-management/$listingId/edit'
+      preLoaderRoute: typeof AuthAgentsListingsManagementListingIdEditRouteImport
+      parentRoute: typeof AuthAgentsListingsManagementRoute
+    }
   }
 }
 
+interface AuthAgentsListingsManagementRouteChildren {
+  AuthAgentsListingsManagementCreateRoute: typeof AuthAgentsListingsManagementCreateRoute
+  AuthAgentsListingsManagementListingIdEditRoute: typeof AuthAgentsListingsManagementListingIdEditRoute
+}
+
+const AuthAgentsListingsManagementRouteChildren: AuthAgentsListingsManagementRouteChildren =
+  {
+    AuthAgentsListingsManagementCreateRoute:
+      AuthAgentsListingsManagementCreateRoute,
+    AuthAgentsListingsManagementListingIdEditRoute:
+      AuthAgentsListingsManagementListingIdEditRoute,
+  }
+
+const AuthAgentsListingsManagementRouteWithChildren =
+  AuthAgentsListingsManagementRoute._addFileChildren(
+    AuthAgentsListingsManagementRouteChildren,
+  )
+
 interface AuthRouteChildren {
   AuthFavoritesRoute: typeof AuthFavoritesRoute
-  AuthAgentsListingsManagementRoute: typeof AuthAgentsListingsManagementRoute
+  AuthAgentsListingsManagementRoute: typeof AuthAgentsListingsManagementRouteWithChildren
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthFavoritesRoute: AuthFavoritesRoute,
-  AuthAgentsListingsManagementRoute: AuthAgentsListingsManagementRoute,
+  AuthAgentsListingsManagementRoute:
+    AuthAgentsListingsManagementRouteWithChildren,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
